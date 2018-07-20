@@ -15,9 +15,10 @@ MQTT provides a "topic" and "message" but does not specify a topic or message
 format, this project provides both.
 
 Without the concept of BBMDs or foreign devices there is no need for forwarding
-messages or maintaining the original source of a broadcast request.  There are
-also no messages for maintaining broadcast distribution tables or foreign
-device registration, so BACnet/MQTT is significantly simpler than BACnet/IP.
+messages or maintaining the original source of a broadcast request as it
+hops from BBMD to BBMD.  There are also no messages for maintaining broadcast
+distribution tables or foreign device registration, so BACnet/MQTT is
+significantly simpler than BACnet/IP.
 
 ## Topic Design
 
