@@ -80,7 +80,7 @@ required to parse it.
 The result message contains a 2-octet unsigned result code.  There are currently
 no result codes defined.
 
-| a | b | c | d |
+| Field | Length | Content | Description |
 |---|---|---|---|
 | BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: |  1-octet | X'00' | BVLC-Result |
@@ -96,6 +96,8 @@ address it responds by broadcasting an `Online` message.  When the `Online`
 message is received by the client proposing to use the address, it randomly
 picks a different address and repeats the process.
 
+| Field | Length | Content | Description |
+|---|---|---|---|
 | BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'01' | Poll |
 | BVLC Length: | 2-octets | X'000A' | Length, in octets, of the BVLL message |
@@ -106,6 +108,8 @@ picks a different address and repeats the process.
 This message is broadcast when a client is ready to process BLVPDUs and in
 response to a `Poll` message if the address is already in use.
 
+| Field | Length | Content | Description |
+|---|---|---|---|
 | BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'02' | Online |
 | BVLC Length: | 2-octets | X'000A' | Length, in octets, of the BVLL message |
@@ -116,6 +120,8 @@ response to a `Poll` message if the address is already in use.
 This message is broadcast when the client is shutting down and will no longer
 be processing BLVPDUs.
 
+| Field | Length | Content | Description |
+|---|---|---|---|
 | BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'03' | Offline |
 | BVLC Length: | 2-octets | X'000A' | Length, in octets, of the BVLL message |
@@ -126,6 +132,8 @@ be processing BLVPDUs.
 This message is the "last will and testament" that is broadcast by the broker
 on behalf of a client that has lost its connection with the broker.
 
+| Field | Length | Content | Description |
+|---|---|---|---|
 | BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'04' | Lost Connection |
 | BVLC Length: | 2-octets | X'000A' | Length, in octets, of the BVLL message |
@@ -136,6 +144,8 @@ on behalf of a client that has lost its connection with the broker.
 This message contains a unicast BACnet NPDU between clients.  It is never
 sent to the virtual network broadcast address.
 
+| Field | Length | Content | Description |
+|---|---|---|---|
 | BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'05' | Original Unicast |
 | BVLC Length: | 2-octets | L | Length, in octets, of the BVLL message |
@@ -148,6 +158,8 @@ This message contains a broadcast BACnet NPDU from a client to all of the other
 connected clients participating in the same network.  It is never sent to
 a specific client.
 
+| Field | Length | Content | Description |
+|---|---|---|---|
 | BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'06' | Original Unicast |
 | BVLC Length: | 2-octets | L | Length, in octets, of the BVLL message |
