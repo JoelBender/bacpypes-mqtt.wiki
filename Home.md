@@ -80,6 +80,12 @@ required to parse it.
 The result message contains a 2-octet unsigned result code.  There are currently
 no result codes defined.
 
+BVLC Type:|1-octet|X'84'|BVLL for BACnet/MQTT
+BVLC Function:|1-octet|X'00'|BVLC-Result
+BVLC Length:|2-octets|X'000C'|Length, in octets, of the BVLL message
+Source-Virtual-Address:|6-octets|
+Result Code:|2-octets|X'0000'|Successful completion
+
 ### Poll BVLPDU
 
 A poll message is broadcast to determine if a dynamically assigned network
@@ -88,29 +94,61 @@ address it responds by broadcasting an `Online` message.  When the `Online`
 message is received by the client proposing to use the address, it randomly
 picks a different address and repeats the process.
 
+BVLC Type:|1-octet|X'84'|BVLL for BACnet/MQTT
+BVLC Function:|1-octet|X'01'|Poll
+BVLC Length:|2-octets|X'000A'|Length, in octets, of the BVLL message
+Source-Virtual-Address:|6-octets|
+
 ### Online BVLPDU
 
 This message is broadcast when a client is ready to process BLVPDUs and in
 response to a `Poll` message if the address is already in use.
+
+BVLC Type:|1-octet|X'84'|BVLL for BACnet/MQTT
+BVLC Function:|1-octet|X'02'|Online
+BVLC Length:|2-octets|X'000A'|Length, in octets, of the BVLL message
+Source-Virtual-Address:|6-octets|
 
 ### Offline BVLPDU
 
 This message is broadcast when the client is shutting down and will no longer
 be processing BLVPDUs.
 
+BVLC Type:|1-octet|X'84'|BVLL for BACnet/MQTT
+BVLC Function:|1-octet|X'03'|Offline
+BVLC Length:|2-octets|X'000A'|Length, in octets, of the BVLL message
+Source-Virtual-Address:|6-octets|
+
 ### Lost Connection BVLPDU
 
 This message is the "last will and testament" that is broadcast by the broker
 on behalf of a client that has lost its connection with the broker.
+
+BVLC Type:|1-octet|X'84'|BVLL for BACnet/MQTT
+BVLC Function:|1-octet|X'04'|Lost Connection
+BVLC Length:|2-octets|X'000A'|Length, in octets, of the BVLL message
+Source-Virtual-Address:|6-octets|
 
 ### Original Unicast BVLPDU
 
 This message contains a unicast BACnet NPDU between clients.  It is never
 sent to the virtual network broadcast address.
 
+BVLC Type:|1-octet|X'84'|BVLL for BACnet/MQTT
+BVLC Function:|1-octet|X'05'|Original Unicast
+BVLC Length:|2-octets|L|Length, in octets, of the BVLL message
+Source-Virtual-Address:|6-octets|
+BACnet NPDU:|Variable length|
+
 ### Original Broadcast BVLPDU
 
 This message contains a broadcast BACnet NPDU from a client to all of the other
 connected clients participating in the same network.  It is never sent to
 a specific client.
+
+BVLC Type:|1-octet|X'84'|BVLL for BACnet/MQTT
+BVLC Function:|1-octet|X'06'|Original Unicast
+BVLC Length:|2-octets|L|Length, in octets, of the BVLL message
+Source-Virtual-Address:|6-octets|
+BACnet NPDU:|Variable length|
 
