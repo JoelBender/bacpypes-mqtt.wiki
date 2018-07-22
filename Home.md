@@ -80,6 +80,8 @@ required to parse it.
 The result message contains a 2-octet unsigned result code.  There are currently
 no result codes defined.
 
+| a | b | c | d |
+|---|---|---|---|
 | BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: |  1-octet | X'00' | BVLC-Result |
 | BVLC Length: | 2-octets | X'000C' | Length, in octets, of the BVLL message |
