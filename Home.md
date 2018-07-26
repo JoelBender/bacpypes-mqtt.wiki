@@ -4,15 +4,19 @@
 
 These are the design considerations:
 
-1. Leverage the experience with microprotocols first introduced with BACnet/IP
+1. Leverage the experience with micro protocols first introduced with BACnet/IP
 
-The binary message formats used in BACnet/IPv4 are BACnet/IPv6 very successful
-and well known to the BACnet community.
+   The binary message formats used in BACnet/IPv4 are BACnet/IPv6 very successful
+   and well known to the BACnet community.
 
 2. Apply common practices for topic names and expectations.
 
-MQTT provides a "topic" and "message" but does not specify a topic or message
-format, this project provides both.
+   MQTT provides the concepts of a **topic** and **message** but does not
+   specify the organization of topics or a message format, this project provides
+   both.
+
+3. Apply a very simple communications model, the broker is a hub and the clients
+   are Ethernet connections, essentially Ethernet LAN Emulation (ELANE)
 
 Without the concept of BBMDs or foreign devices there is no need for forwarding
 messages or maintaining the original source of a broadcast request as it
@@ -20,21 +24,33 @@ hops from BBMD to BBMD.  There are also no messages for maintaining broadcast
 distribution tables or foreign device registration, so BACnet/MQTT is
 significantly simpler than BACnet/IP.
 
-## Topic Design
+## Lexicon
 
-BACnet/MQTT provides a convention for naming topics so that clients have well
-known places to publish messages.  By convention, messages that are published 
-to topics are **not** retained by the broker.
+MQTT is a client/server, publish/subscribe protocol running over TCP/IP, or
+the less common variant MQTT-SN that runs over UDP.  The server is called a
+**broker**, and messages are published by clients to **topics**.  Clients
+subscribe to a topic to receive the messages that have been published to that
+topic.
 
-The BACnet/MQTT topic names consist of a configuration network name, followed
-by slash '/', followed by a hex encoded address.  The network name
-is configurable so a single broker can serve more than one virtual network.
+In MQTT there is no restriction on what topics clients use for classifying
+their messages, nor is there a restriction on what topics clients may subscribe.
+Some broker implementations provide that type of additional access control
+as an added feature.
+
+BACnet/MQTT clients are called **virtual network nodes**, or simply nodes,
+and a family of related topics is a **virtual network**.
+
+BACnet/MQTT specifies a naming convention topics so that nodes have well
+known places to publish messages.  The topic names consist of a **network name**,
+followed by slash '/', followed by a lower case hex encoded **node address**.
+The network name is configurable so a single broker can serve more than one
+virtual network.
 
 The virtual network has a **broadcast address** and the **client addresses**
 which are all the same length and distinct.  The length of the address is
-currently 6-octets, and there are no other client address constraints (other
-than making sure it is not in conflict with the virtual network broadcast
-address).
+6-octets following the ELANE design, and there are no other client address
+constraints (other than making sure it is not in conflict with the virtual
+network broadcast address).
 
 The current broadcast address is 0x800000000000, matching the "flavor" of the
 broadcast VMAC address.  All F's is also a consideration.
