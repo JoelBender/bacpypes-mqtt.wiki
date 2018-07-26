@@ -49,11 +49,11 @@ virtual network.
 The virtual network has a **broadcast address** and the **client addresses**
 which are all the same length and distinct.  The length of the address is
 6-octets following the ELANE design, and there are no other client address
-constraints (other than making sure it is not in conflict with the virtual
-network broadcast address).
+constraints (other than making sure it is not in conflict with the broadcast
+address).
 
-The current broadcast address is 0x800000000000, matching the "flavor" of the
-broadcast VMAC address.  All F's is also a consideration.
+The current broadcast address is X'FFFFFFFFFFFF' matching Ethernet broadcast
+addresses.
 
 ## BVLL Protocol
 
