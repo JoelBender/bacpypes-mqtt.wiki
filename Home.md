@@ -46,14 +46,11 @@ followed by slash '/', followed by a lower case hex encoded **node address**.
 The network name is configurable so a single broker can serve more than one
 virtual network.
 
-The virtual network has a **broadcast address** and the **client addresses**
-which are all the same length and distinct.  The length of the address is
-6-octets following the ELANE design, and there are no other client address
-constraints (other than making sure it is not in conflict with the broadcast
-address).
+The virtual network has a **broadcast address** which has a special topic
+name, and **client addresses** which are decimal encoded 3-octet values
+using clause *H.7.2 Using Device Instance as a VMAC Address*.
 
-The current broadcast address is X'FFFFFFFFFFFF' matching Ethernet broadcast
-addresses.
+The broadcast address topic name is "b".
 
 ## BVLL Protocol
 
@@ -86,7 +83,7 @@ The length field is a two-octet unsigned integer.
 
 #### BVLCI Address
 
-The address field contains the n-octet source address of the message.  The
+The address field contains the 3-octet source address of the message.  The
 source address is used to identify the source of the message rather than
 relying on the MQTT library to provide the topic name and then being
 required to parse it.
@@ -100,8 +97,8 @@ no result codes defined.
 |---|---|---|---|
 | BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: |  1-octet | X'00' | BVLC-Result |
-| BVLC Length: | 2-octets | X'000C' | Length, in octets, of the BVLL message |
-| Source-Virtual-Address: | 6-octets |
+| BVLC Length: | 2-octets | X'0009' | Length, in octets, of the BVLL message |
+| Source-Virtual-Address: | 3-octets |
 | Result Code: | 2-octets | X'0000' |  Successful completion
 
 ### Poll BVLPDU
@@ -116,8 +113,8 @@ picks a different address and repeats the process.
 |---|---|---|---|
 | BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'01' | Poll |
-| BVLC Length: | 2-octets | X'000A' | Length, in octets, of the BVLL message |
-| Source-Virtual-Address: | 6-octets |
+| BVLC Length: | 2-octets | X'0007' | Length, in octets, of the BVLL message |
+| Source-Virtual-Address: | 3-octets |
 
 ### Online BVLPDU
 
@@ -128,8 +125,8 @@ response to a `Poll` message if the address is already in use.
 |---|---|---|---|
 | BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'02' | Online |
-| BVLC Length: | 2-octets | X'000A' | Length, in octets, of the BVLL message |
-| Source-Virtual-Address: | 6-octets  |
+| BVLC Length: | 2-octets | X'0007' | Length, in octets, of the BVLL message |
+| Source-Virtual-Address: | 3-octets  |
 
 ### Offline BVLPDU
 
@@ -140,8 +137,8 @@ be processing BLVPDUs.
 |---|---|---|---|
 | BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'03' | Offline |
-| BVLC Length: | 2-octets | X'000A' | Length, in octets, of the BVLL message |
-| Source-Virtual-Address: | 6-octets  |
+| BVLC Length: | 2-octets | X'0007' | Length, in octets, of the BVLL message |
+| Source-Virtual-Address: | 3-octets  |
 
 ### Lost Connection BVLPDU
 
@@ -152,8 +149,8 @@ on behalf of a client that has lost its connection with the broker.
 |---|---|---|---|
 | BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'04' | Lost Connection |
-| BVLC Length: | 2-octets | X'000A' | Length, in octets, of the BVLL message |
-| Source-Virtual-Address: | 6-octets |
+| BVLC Length: | 2-octets | X'0007' | Length, in octets, of the BVLL message |
+| Source-Virtual-Address: | 3-octets |
 
 ### Original Unicast BVLPDU
 
@@ -165,7 +162,7 @@ sent to the virtual network broadcast address.
 | BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'05' | Original Unicast |
 | BVLC Length: | 2-octets | L | Length, in octets, of the BVLL message |
-| Source-Virtual-Address: | 6-octets |
+| Source-Virtual-Address: | 3-octets |
 | BACnet NPDU: | Variable length |
 
 ### Original Broadcast BVLPDU
@@ -179,6 +176,6 @@ a specific client.
 | BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'06' | Original Unicast |
 | BVLC Length: | 2-octets | L | Length, in octets, of the BVLL message |
-| Source-Virtual-Address: | 6-octets |
+| Source-Virtual-Address: | 3-octets |
 | BACnet NPDU: | Variable length |
 
