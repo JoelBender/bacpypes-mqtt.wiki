@@ -4,19 +4,14 @@
 
 These are the design considerations:
 
-1. Leverage the experience with micro protocols first introduced with BACnet/IP
-
-   The binary message formats used in BACnet/IPv4 are BACnet/IPv6 very successful
-   and well known to the BACnet community.
-
-2. Apply common practices for topic names and expectations.
+1. Apply common practices for topic names and expectations.
 
    MQTT provides the concepts of a **topic** and **message** but does not
    specify the organization of topics or a message format, this project provides
    both.
 
-3. Apply a very simple communications model, the broker is a hub and the clients
-   are Ethernet connections, essentially Ethernet LAN Emulation (ELANE)
+2. Apply a very simple communications model, the broker acts like an Ethernet
+   switch and the clients are like Ethernet port connections.
 
 Without the concept of BBMDs or foreign devices there is no need for forwarding
 messages or maintaining the original source of a broadcast request as it
@@ -42,7 +37,7 @@ and a family of related topics is a **virtual network**.
 
 BACnet/MQTT specifies a naming convention topics so that nodes have well
 known places to publish messages.  The topic names consist of a **network name**,
-followed by slash '/', followed by a lower case hex encoded **node address**.
+followed by slash '/', followed by a lower case decimal encoded **node address**.
 The network name is configurable so a single broker can serve more than one
 virtual network.
 
@@ -50,15 +45,15 @@ The virtual network has a **broadcast address** which has a special topic
 name, and **client addresses** which are decimal encoded 3-octet values
 using clause *H.7.2 Using Device Instance as a VMAC Address*.
 
-The broadcast address topic name is "b".
+The broadcast address topic name is "@all".
 
 ## BVLL Protocol
 
 The essential core of the BACnet/MQTT is the exchange of unicast and broadcast
 BACnet NPDUs, without complexity of having multple intervening special purpose
-devices such as BBMDs.  Borrowing from BACnet/IP, the `OriginalUnicastNPDU`
-and `OrginalBroadcastNPDU` are the wrappers around NPDUs.  The other messages
-are to maintain knowledge of the other virtual network participants.
+devices such as BBMDs.  The `EncapsulatedNPDU` message is used to transfer
+messages, the other messages are to maintain knowledge of the other virtual
+network participants.
 
 To "broadcast a message" means to publish a message on the topic corresponding
 to the broadcast address for the virtual network.  To "unicast a message" means
@@ -69,24 +64,14 @@ to publish a message on the topic corresponding to the specific client.
 BVLPDUs are divided into two pieces, the BVLCI which is identical with all
 messages and the payload which varies by message.
 
-#### BVLCI Type
-
-All BVLPDUs have a leading type octet 0x84.
-
 #### BVLCI Function
 
 The function is a single octet referencing the message.
 
-#### BVLCI Length
-
-The length field is a two-octet unsigned integer.
-
 #### BVLCI Address
 
 The address field contains the 3-octet source address of the message.  The
-source address is used to identify the source of the message rather than
-relying on the MQTT library to provide the topic name and then being
-required to parse it.
+source address is used to identify the source of the message.
 
 ### Result BVLPDU
 
@@ -95,9 +80,7 @@ no result codes defined.
 
 | Field | Length | Content | Description |
 |---|---|---|---|
-| BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: |  1-octet | X'00' | BVLC-Result |
-| BVLC Length: | 2-octets | X'0009' | Length, in octets, of the BVLL message |
 | Source-Virtual-Address: | 3-octets |
 | Result Code: | 2-octets | X'0000' |  Successful completion
 
@@ -111,9 +94,7 @@ picks a different address and repeats the process.
 
 | Field | Length | Content | Description |
 |---|---|---|---|
-| BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'01' | Poll |
-| BVLC Length: | 2-octets | X'0007' | Length, in octets, of the BVLL message |
 | Source-Virtual-Address: | 3-octets |
 
 ### Online BVLPDU
@@ -123,9 +104,7 @@ response to a `Poll` message if the address is already in use.
 
 | Field | Length | Content | Description |
 |---|---|---|---|
-| BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'02' | Online |
-| BVLC Length: | 2-octets | X'0007' | Length, in octets, of the BVLL message |
 | Source-Virtual-Address: | 3-octets  |
 
 ### Offline BVLPDU
@@ -135,9 +114,7 @@ be processing BLVPDUs.
 
 | Field | Length | Content | Description |
 |---|---|---|---|
-| BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'03' | Offline |
-| BVLC Length: | 2-octets | X'0007' | Length, in octets, of the BVLL message |
 | Source-Virtual-Address: | 3-octets  |
 
 ### Lost Connection BVLPDU
@@ -147,35 +124,39 @@ on behalf of a client that has lost its connection with the broker.
 
 | Field | Length | Content | Description |
 |---|---|---|---|
-| BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
 | BVLC Function: | 1-octet | X'04' | Lost Connection |
-| BVLC Length: | 2-octets | X'0007' | Length, in octets, of the BVLL message |
 | Source-Virtual-Address: | 3-octets |
 
-### Original Unicast BVLPDU
+### Encapsulated BVLPDU
 
-This message contains a unicast BACnet NPDU between clients.  It is never
-sent to the virtual network broadcast address.
+This message contains a BACnet NPDU between clients, it can be sent directly
+to a client or to the broadcast topic.
 
 | Field | Length | Content | Description |
 |---|---|---|---|
-| BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
-| BVLC Function: | 1-octet | X'05' | Original Unicast |
-| BVLC Length: | 2-octets | L | Length, in octets, of the BVLL message |
+| BVLC Function: | 1-octet | X'05' | Encapsulated NPDU |
 | Source-Virtual-Address: | 3-octets |
 | BACnet NPDU: | Variable length |
 
-### Original Broadcast BVLPDU
+### Join Group BVLPDU
 
-This message contains a broadcast BACnet NPDU from a client to all of the other
-connected clients participating in the same network.  It is never sent to
-a specific client.
+This message is reserved for group communications.  It is sent by the client
+to the topic name associated with the group letting the other group members
+know that it has joined.
 
 | Field | Length | Content | Description |
 |---|---|---|---|
-| BVLC Type: | 1-octet | X'84' | BVLL for BACnet/MQTT |
-| BVLC Function: | 1-octet | X'06' | Original Unicast |
-| BVLC Length: | 2-octets | L | Length, in octets, of the BVLL message |
+| BVLC Function: | 1-octet | X'01' | Join Group |
 | Source-Virtual-Address: | 3-octets |
-| BACnet NPDU: | Variable length |
+
+### Leave Group BVLPDU
+
+This message is reserved for group communications.  It is sent by the client
+to the topic name associated with the group letting the other group members
+know that the client has left the group.
+
+| Field | Length | Content | Description |
+|---|---|---|---|
+| BVLC Function: | 1-octet | X'01' | Leave Group |
+| Source-Virtual-Address: | 3-octets |
 
