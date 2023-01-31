@@ -146,7 +146,7 @@ know that it has joined.
 
 | Field | Length | Content | Description |
 |---|---|---|---|
-| BVLC Function: | 1-octet | X'01' | Join Group |
+| BVLC Function: | 1-octet | X'06' | Join Group |
 | Source-Virtual-Address: | 3-octets |
 
 ### Leave Group BVLPDU
@@ -157,6 +157,6 @@ know that the client has left the group.
 
 | Field | Length | Content | Description |
 |---|---|---|---|
-| BVLC Function: | 1-octet | X'01' | Leave Group |
+| BVLC Function: | 1-octet | X'07' | Leave Group |
 | Source-Virtual-Address: | 3-octets |
 
